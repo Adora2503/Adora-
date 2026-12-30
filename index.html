@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ΛDORΛ — KKTC Alışveriş</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            gold: "#DFC15B",
+            goldDark: "#B89328",
+            obsidian: "#0B0F18"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes lineLeft { 0% { transform: translateX(-100%); } 100% { transform: translateX(0); } }
+    @keyframes lineRight { 0% { transform: translateX(100%); } 100% { transform: translateX(0); } }
+    .line-left { animation: lineLeft 1.2s cubic-bezier(.22,1,.36,1) forwards; }
+    .line-right { animation: lineRight 1.2s cubic-bezier(.22,1,.36,1) forwards; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-obsidian dark:text-stone-100 antialiased">
+  <!-- 1.2s Koyu Lüks Açılış Ekranı -->
+  <div id="splash" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-obsidian text-white transition-opacity duration-500">
+    <div class="relative flex flex-col items-center gap-4">
+      <div class="h-44 w-44 rounded-full bg-amber-400/15 blur-2xl absolute -z-0"></div>
+      <!-- ΛDORΛ SVG Logo (Λ, D, R, Λ siyah/açık kontrast, O altın, Kıbrıs beyaz) -->
+      <svg class="relative z-10 w-64 h-auto" viewBox="0 0 520 120" fill="none" aria-label="ADORA">
+        <path d="M22 102L58 18H72L108 102H91L65 39L39 102H22Z" fill="#FFFFFF"/>
+        <path d="M126 18H166C194 18 212 35 212 60C212 85 194 102 166 102H126V18ZM143 33V87H165C184 87 195 76 195 60C195 44 184 33 165 33H143Z" fill="#FFFFFF"/>
+        <circle cx="275" cy="60" r="42" stroke="#DFC15B" stroke-width="11"/>
+        <path d="M245 64L259 54L276 55L296 42L305 46L294 59L283 68L264 73L249 71L245 64Z" fill="#FFFFFF"/>
+        <path d="M342 18H384C403 18 415 29 415 45C415 57 407 66 394 69L417 102H398L378 71H359V102H342V18ZM359 32V57H382C392 57 398 52 398 45C398 37 392 32 382 32H359Z" fill="#FFFFFF"/>
+        <path d="M424 102L460 18H474L510 102H493L467 39L441 102H424Z" fill="#FFFFFF"/>
+      </svg>
+      <div class="w-56 h-[2px] overflow-hidden flex">
+        <div class="w-1/2 h-full bg-gold line-left"></div>
+        <div class="w-1/2 h-full bg-gold line-right"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Üst Bar -->
+  <header class="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-obsidian/95 backdrop-blur border-b border-stone-200 dark:border-stone-800">
+    <div class="flex items-center gap-2">
+      <button id="openCatsBtn" class="p-2 rounded-lg border border-stone-200 dark:border-stone-800" aria-label="Kategoriler">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-semibold tracking-[0.22em] text-sm">ΛDORΛ</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <select id="regionSelect" class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-400/60 bg-amber-50/70 dark:bg-stone-900">
+        <option>Girne</option>
+        <option>Lefkoşa</option>
+        <option>Gazimağusa</option>
+        <option>Güzelyurt</option>
+        <option>Lefke</option>
+        <option>İskele</option>
+      </select>
+      <button id="topCartBtn" class="relative p-2 rounded-lg bg-gold text-obsidian font-medium" aria-label="Sepet">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6h15l-1.5 9h-12zM6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+        <span id="cartBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-obsidian text-gold text-[10px] flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Ana İçerik -->
+  <main id="app" class="max-w-xl mx-auto p-4 pb-24 space-y-4"></main>
+
+  <!-- Alt Panel (5 Sekme, SVG İkonlar) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 bg-white dark:bg-obsidian border-t border-stone-200 dark:border-stone-800 text-[11px]">
+    <button data-tab="home" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-goldDark dark:text-gold">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3v-10.5z"/></svg>
+      <span>Ana Sayfa</span>
+    </button>
+    <button data-tab="favorites" class="nav-btn py-2.5 flex flex-col items-center gap-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20.5s-7.5-4.7-9.5-9.8C1 7.2 3.5 4 7 4c2 0 3.7 1 5 2.5C13.3 5 15 4 17 4c3.5 0 6 3.2 4.5 6.7-2 5.1-9.5 9.8-9.5 9.8z"/></svg>
+      <span>Favoriler</span>
+    </button>
+    <button data-tab="cart" class="nav-btn py-2.5 flex flex-col items-center gap-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6h15l-1.5 9h-12zM6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+      <span>Sepetim</span>
+    </button>
+    <button data-tab="orders" class="nav-btn py-2.5 flex flex-col items-center gap-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5z"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="18.5" cy="19" r="1.5"/></svg>
+      <span>Siparişlerim</span>
+    </button>
+    <button data-tab="account" class="nav-btn py-2.5 flex flex-col items-center gap-1">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+      <span>Hesabım</span>
+    </button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      sendPasswordResetEmail, onAuthStateChanged, signOut, deleteUser
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc,
+      query, where, getDocs, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBn0SOME9MFxb6jkrOJEFIHpR4ZsGMlCcA",
+      authDomain: "adora-kktc-v2.firebaseapp.com",
+      projectId: "adora-kktc-v2",
+      storageBucket: "adora-kktc-v2.firebasestorage.app",
+      messagingSenderId: "1065760475089",
+      appId: "1:1065760475089:web:247409e9f83224a10242f0",
+      measurementId: "G-NHBCFTQXGF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    if (typeof window !== "undefined") { try { getAnalytics(app); } catch {} }
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const PRODUCTS = [
+      { id: "ip18pm", title: "iPhone 18 Pro Max (KKTC Kayıtlı)", store: "Girne Tech", category: "Elektronik", price: 68900, storage: ["256GB", "512GB", "1TB"], tag: "Fırsat" },
+      { id: "serum01", title: "Botanik Cilt Onarıcı Serum", store: "Lefkoşa Kozmetik", category: "Bakım Ürünleri", price: 1450, storage: ["50ml"], tag: "Kıyamet Fiyat" },
+      { id: "coat01", title: "Keten Karışımlı Mevsimlik Ceket", store: "Mağusa Moda", category: "Giyim", price: 3290, storage: ["S", "M", "L"], tag: "Fırsat" }
+    ];
+
+    const FAQ = [
+      ["İadeler nasıl yapılır?", "Siparişlerim > İade/İptal ekranından 14 gün içinde talep açabilirsin."],
+      ["Satışlar nasıl olur?", "Onaylı KKTC mağazaları stok, kayıt ve kargo bilgisini panelde doğrular."],
+      ["Kurye gecikirse ne olur?", "Bölge kurye masası önceliklendirilir; tahmini varış saati canlı güncellenir."],
+      ["İade edilecek param kaç günde gelir?", "İade onayı sonrası 2–7 iş günü içinde ödeme yöntemine yansır."],
+      ["Ürünlerden şikayetçiyim", "Ürün sayfasındaki Satıcıya Soru Sor veya Talep Oluştur adımını kullan."],
+      ["Mağazayla ilgili problemim var", "Canlı Destek üzerinden mağaza kodu ve sipariş no ile kayıt aç."]
+    ];
+
+    let state = {
+      tab: "home",
+      user: null,
+      authMode: "login",
+      authError: "",
+      showPass: false,
+      category: "Tümü",
+      compareId: null,
+      profile: {
+        name: "", surname: "", email: "", region: "Girne", address: "",
+        walletBalance: 0, points: 0, favorites: [], cart: [], followedStores: [],
+        cards: [], invoices: [], coupons: []
+      },
+      orders: []
+    };
+
+    const $app = document.getElementById("app");
+    const $badge = document.getElementById("cartBadge");
+    const $region = document.getElementById("regionSelect");
+
+    setTimeout(() => {
+      const s = document.getElementById("splash");
+      if (s) { s.style.opacity = "0"; setTimeout(() => s.remove(), 500); }
+    }, 1200);
+
+    async function syncProfile(patch) {
+      state.profile = { ...state.profile, ...patch };
+      if (state.user) {
+        await setDoc(doc(db, "users", state.user.uid), { ...state.profile, updatedAt: serverTimestamp() }, { merge: true });
+      }
+      render();
+    }
+
+    function lockedView(title) {
+      return `
+        <div class="p-6 rounded-2xl border border-amber-400/40 bg-white dark:bg-stone-900 text-center space-y-3">
+          <div class="text-xs uppercase tracking-widest text-goldDark dark:text-gold">Üyelik Koruması</div>
+          <h2 class="text-lg font-semibold">${title} için giriş yap</h2>
+          <p class="text-sm text-stone-500">Giriş yapılmadığında ürünler gizlenir ve Adora Cüzdan 0 ₺ kalır.</p>
+          <button onclick="window.__goAuth()" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-semibold text-sm">Giriş Yap / Kayıt Ol</button>
+        </div>`;
+    }
+
+    function authView() {
+      return `
+        <div class="p-5 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 space-y-4">
+          <div class="flex gap-2">
+            <button onclick="window.__setAuthMode('login')" class="flex-1 py-2 rounded-xl text-sm font-medium ${state.authMode === "login" ? "bg-gold text-obsidian" : "bg-stone-100 dark:bg-stone-800"}">Giriş Yap</button>
+            <button onclick="window.__setAuthMode('register')" class="flex-1 py-2 rounded-xl text-sm font-medium ${state.authMode === "register" ? "bg-gold text-obsidian" : "bg-stone-100 dark:bg-stone-800"}">Kayıt Ol</button>
+          </div>
+          ${state.authError ? `<div class="p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-600 dark:text-red-300 text-sm">${state.authError}</div>` : ""}
+          ${state.authMode === "login" ? `
+            <form id="loginForm" class="space-y-3">
+              <input name="email" type="email" required placeholder="E-posta" class="w-full px-3.5 py-2.5 rounded-xl border dark:bg-stone-950 dark:border-stone-700" />
+              <div class="relative">
+                <input name="password" type="${state.showPass ? "text" : "password"}" required placeholder="Şifre" class="w-full px-3.5 py-2.5 rounded-xl border dark:bg-stone-950 dark:border-stone-700 pr-12" />
+                <button type="button" onclick="window.__togglePass()" class="absolute right-3 top-2.5 text-xs text-stone-500">${state.showPass ? "Gizle" : "Göster"}</button>
+              </div>
+              <button type="button" onclick="window.__resetPass()" class="text-xs text-goldDark dark:text-gold underline">Şifremi unuttum</button>
+              <button class="w-full py-2.5 rounded-xl bg-obsidian text-gold font-semibold">Giriş Yap</button>
+            </form>
+          ` : `
+            <form id="regForm" class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <input name="name" required placeholder="Ad" class="px-3 py-2 rounded-xl border dark:bg-stone-950 dark:border-stone-700 text-sm" />
+                <input name="surname" required placeholder="Soyad" class="px-3 py-2 rounded-xl border dark:bg-stone-950 dark:border-stone-700 text-sm" />
+              </div>
+              <input name="email" type="email" required placeholder="E-posta" class="w-full px-3 py-2 rounded-xl border dark:bg-stone-950 dark:border-stone-700 text-sm" />
+              <input name="password" type="password" required minlength="6" placeholder="Şifre" class="w-full px-3 py-2 rounded-xl border dark:bg-stone-950 dark:border-stone-700 text-sm" />
+              <select name="region" class="w-full px-3 py-2 rounded-xl border dark:bg-stone-950 dark:border-stone-700 text-sm">
+                <option>Girne</option><option>Lefkoşa</option><option>Gazimağusa</option><option>Güzelyurt</option><option>Lefke</option><option>İskele</option>
+              </select>
+              <textarea name="address" required placeholder="Detaylı teslimat adresi" class="w-full px-3 py-2 rounded-xl border dark:bg-stone-950 dark:border-stone-700 text-sm"></textarea>
+              <button class="w-full py-2.5 rounded-xl bg-gold text-obsidian font-semibold">Hemen Kayıt Ol</button>
+            </form>
+          `}
+        </div>`;
+    }
+
+    function render() {
+      const cartCount = state.user ? state.profile.cart.reduce((a, b) => a + (b.qty || 1), 0) : 0;
+      $badge.textContent = cartCount;
+      $badge.classList.toggle("hidden", cartCount === 0);
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const active = btn.dataset.tab === state.tab;
+        btn.classList.toggle("text-goldDark", active);
+        btn.classList.toggle("dark:text-gold", active);
+      });
+
+      if (state.tab === "home") {
+        const list = state.category === "Tümü" ? PRODUCTS : PRODUCTS.filter((p) => p.category === state.category);
+        $app.innerHTML = `
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-obsidian via-stone-900 to-amber-900 text-white border border-gold/40">
+            <div class="text-[11px] uppercase tracking-widest text-gold">Fırsat Ürünler & Kıyamet Fiyatlar</div>
+            <div class="text-base font-semibold mt-1">KKTC Teslimat: ${$region.value} • 3D Secure & 14 Gün İade</div>
+          </div>
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${["Tümü", "Elektronik", "Bakım Ürünleri", "Giyim"].map((c) => `
+              <button onclick="window.__setCat('${c}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${state.category === c ? "bg-gold text-obsidian font-semibold" : "bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800"}">${c}</button>
+            `).join("")}
+          </div>
+          <div class="grid gap-3">
+            ${list.map((p) => `
+              <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border ${state.compareId === p.id ? "border-gold ring-2 ring-gold/40" : "border-stone-200 dark:border-stone-800"} space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/20 text-goldDark dark:text-gold font-medium">${p.tag}</span>
+                    <h3 class="font-semibold text-sm mt-1">${p.title}</h3>
+                    <p class="text-xs text-stone-500">${p.store} • ${p.storage.join(" / ")}</p>
+                  </div>
+                  <button onclick="window.__toggleFav('${p.id}')" class="text-xs px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-700">${state.user && state.profile.favorites.includes(p.id) ? "Favoride" : "Favori"}</button>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="font-bold text-sm">${p.price.toLocaleString("tr-TR")} ₺</span>
+                  <div class="flex gap-2">
+                    <button onclick="window.__compare('${p.id}')" class="text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700">Karşılaştır</button>
+                    <button onclick="window.__addCart('${p.id}')" class="text-xs px-3 py-1.5 rounded-lg bg-gold text-obsidian font-semibold">Sepete Ekle</button>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>`;
+      } else if (state.tab === "favorites") {
+        $app.innerHTML = !state.user ? lockedView("Favorilerim") : `
+          <h2 class="font-semibold">Favorilerim</h2>
+          ${state.profile.favorites.length ? state.profile.favorites.map((id) => {
+            const p = PRODUCTS.find((x) => x.id === id);
+            return p ? `<div class="p-3 rounded-xl bg-white dark:bg-stone-900 border flex justify-between"><span>${p.title}</span><b>${p.price} ₺</b></div>` : "";
+          }).join("") : `<p class="text-sm text-stone-500">Henüz favori ürün yok.</p>`}`;
+      } else if (state.tab === "cart") {
+        if (!state.user) { $app.innerHTML = lockedView("Sepetim"); return; }
+        const total = state.profile.cart.reduce((s, item) => s + item.price * (item.qty || 1), 0);
+        $app.innerHTML = `
+          <h2 class="font-semibold">Sepetim</h2>
+          ${state.profile.cart.length ? `
+            <div class="space-y-2">
+              ${state.profile.cart.map((i) => `<div class="p-3 rounded-xl bg-white dark:bg-stone-900 border flex justify-between text-sm"><span>${i.title} x${i.qty}</span><b>${(i.price * i.qty).toLocaleString("tr-TR")} ₺</b></div>`).join("")}
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border space-y-2 text-sm">
+              <div class="flex justify-between font-semibold"><span>Toplam</span><span>${total.toLocaleString("tr-TR")} ₺</span></div>
+              <div class="text-xs text-stone-500">3D Secure ile güvenli ödeme • 14 gün koşulsuz iade garantisi</div>
+              <button onclick="window.__checkout(${total})" class="w-full py-2.5 rounded-xl bg-gold text-obsidian font-semibold">Siparişi Tamamla</button>
+            </div>
+          ` : `<p class="text-sm text-stone-500">Sepetin boş.</p>`}`;
+      } else if (state.tab === "orders") {
+        $app.innerHTML = !state.user ? lockedView("Siparişlerim") : `
+          <h2 class="font-semibold">Sipariş Takip</h2>
+          ${state.orders.length ? state.orders.map((o) => `
+            <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border space-y-1 text-sm">
+              <div class="flex justify-between font-semibold"><span>#${o.id.slice(0, 6)}</span><span>${(o.total || 0).toLocaleString("tr-TR")} ₺</span></div>
+              <div class="text-xs text-stone-500">Bölge: ${o.region} • Tahmini kurye: 45–60 dk</div>
+            </div>
+          `).join("") : `<p class="text-sm text-stone-500">Aktif sipariş bulunmuyor.</p>`}`;
+      } else if (state.tab === "account") {
+        if (!state.user) { $app.innerHTML = authView(); }
+        else {
+          const p = state.profile;
+          $app.innerHTML = `
+            <div class="p-4 rounded-2xl bg-obsidian text-white border border-gold/40 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="font-semibold">${p.name} ${p.surname}</div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-gold text-obsidian font-semibold">Adora Plus VIP</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-white/10">Cüzdan: <b>${Number(p.walletBalance || 0)} ₺</b></div>
+                <div class="p-2.5 rounded-xl bg-white/10">Adora Puan: <b>${Number(p.points || 0)}</b></div>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-stone-900 border space-y-2">
+              <div class="font-semibold text-sm">Sıkça Sorulan Sorular & Canlı Destek</div>
+              ${FAQ.map(([q, a]) => `<details class="text-xs border-b border-stone-100 dark:border-stone-800 pb-2"><summary class="font-medium cursor-pointer">${q}</summary><p class="mt-1 text-stone-500">${a}</p></details>`).join("")}
+            </div>
+            <div class="flex gap-2">
+              <button onclick="window.__toggleDark()" class="flex-1 py-2.5 rounded-xl border text-sm">Ekranı Koyulaştır</button>
+              <button onclick="window.__logout()" class="flex-1 py-2.5 rounded-xl bg-stone-200 dark:bg-stone-800 text-sm">Çıkış Yap</button>
+            </div>
+            <button onclick="window.__deleteAccount()" class="w-full py-2.5 rounded-xl border border-red-500/50 text-red-600 text-xs">KVKK: Hesabımı ve Verilerimi Sil</button>`;
+        }
+      }
+
+      document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        state.authError = "";
+        try {
+          await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value);
+        } catch {
+          state.authError = "Ups, bir sorun var! Şifre veya e-posta yanlış.";
+          render();
+        }
+      });
+
+      document.getElementById("regForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        state.authError = "";
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value);
+          const profile = {
+            name: e.target.name.value.trim(),
+            surname: e.target.surname.value.trim(),
+            email: e.target.email.value.trim().toLowerCase(),
+            region: e.target.region.value,
+            address: e.target.address.value.trim(),
+            walletBalance: 0, points: 0, favorites: [], cart: [], followedStores: [], cards: [], invoices: [], coupons: []
+          };
+          await setDoc(doc(db, "users", cred.user.uid), { ...profile, createdAt: serverTimestamp() }, { merge: true });
+        } catch (err) {
+          state.authError = err.message || "Ups, bir sorun var!";
+          render();
+        }
+      });
+    }
+
+    window.__setCat = (c) => { state.category = c; render(); };
+    window.__goAuth = () => { state.tab = "account"; render(); };
+    window.__setAuthMode = (m) => { state.authMode = m; state.authError = ""; render(); };
+    window.__togglePass = () => { state.showPass = !state.showPass; render(); };
+    window.__toggleDark = () => document.documentElement.classList.toggle("dark");
+    window.__logout = () => signOut(auth);
+    window.__resetPass = async () => {
+      const email = document.querySelector('#loginForm input[name="email"]')?.value?.trim();
+      if (!email) { state.authError = "Önce e-posta adresini yaz."; render(); return; }
+      await sendPasswordResetEmail(auth, email);
+      state.authError = "Şifre sıfırlama bağlantısı gönderildi.";
+      render();
+    };
+    window.__toggleFav = async (id) => {
+      if (!state.user) { state.tab = "account"; render(); return; }
+      const favs = new Set(state.profile.favorites);
+      favs.has(id) ? favs.delete(id) : favs.add(id);
+      await syncProfile({ favorites: [...favs] });
+    };
+    window.__addCart = async (id) => {
+      if (!state.user) { state.tab = "account"; render(); return; }
+      const p = PRODUCTS.find((x) => x.id === id);
+      const cart = [...state.profile.cart];
+      const existing = cart.find((x) => x.id === id);
+      if (existing) existing.qty += 1; else cart.push({ id: p.id, title: p.title, price: p.price, qty: 1 });
+      await syncProfile({ cart });
+    };
+    window.__compare = (id) => {
+      if (!state.compareId) { state.compareId = id; render(); return; }
+      if (state.compareId === id) { state.compareId = null; render(); return; }
+      const a = PRODUCTS.find((x) => x.id === state.compareId);
+      const b = PRODUCTS.find((x) => x.id === id);
+      alert(`${a.title} (${a.price} ₺)  <--->  ${b.title} (${b.price} ₺)`);
+      state.compareId = null;
+      render();
+    };
+    window.__checkout = async (total) => {
+      if (!state.user) return;
+      await addDoc(collection(db, "orders"), { uid: state.user.uid, total, region: $region.value, createdAt: serverTimestamp() });
+      await syncProfile({ cart: [] });
+      const q = query(collection(db, "orders"), where("uid", "==", state.user.uid));
+      const snap = await getDocs(q);
+      state.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      state.tab = "orders";
+      render();
+    };
+    window.__deleteAccount = async () => {
+      if (!auth.currentUser) return;
+      await deleteDoc(doc(db, "users", auth.currentUser.uid));
+      await deleteUser(auth.currentUser);
+    };
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => { state.tab = btn.dataset.tab; render(); });
+    });
+    document.getElementById("topCartBtn").addEventListener("click", () => { state.tab = "cart"; render(); });
+    $region.addEventListener("change", render);
+
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user;
+      if (user) {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists()) state.profile = { ...state.profile, ...snap.data() };
+        const q = query(collection(db, "orders"), where("uid", "==", user.uid));
+        const oSnap = await getDocs(q);
+        state.orders = oSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } else {
+        state.profile = {
+          name: "", surname: "", email: "", region: "Girne", address: "",
+          walletBalance: 0, points: 0, favorites: [], cart: [], followedStores: [],
+          cards: [], invoices: [], coupons: []
+        };
+        state.orders = [];
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
